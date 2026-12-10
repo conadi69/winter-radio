@@ -28,7 +28,8 @@ button:active{background:var(--red)}
   <p class="now" id="now">Apasă play ca să asculți.</p>
   <button id="play" type="button">▶ Play</button>
   <p class="err" id="err"></p>
-  <audio id="audio" preload="none"></audio>
+  <audio id="audio" controls preload="none" style="width:100%;margin-top:16px"></audio>
+  <p class="err"><a href="https://conerth-lenovo-yoga-3-pro-1370.tail9753a5.ts.net/listen/winter_radio_con/radio.mp3" target="_blank" rel="noopener" style="color:#ffd166">Dacă nu pornește, deschide streamul direct</a></p>
 </main>
 <script>
 // Setările aplicației. Lipește aici adresele tale https înainte de publicare.
@@ -47,18 +48,17 @@ function configured() {
   return !CONFIG.STREAM_URL.startsWith("PASTE_") && !CONFIG.NOW_PLAYING_URL.startsWith("PASTE_");
 }
 
+if (configured()) audio.src = CONFIG.STREAM_URL;
+
 btn.addEventListener("click", () => {
   errEl.textContent = "";
   if (!configured()) { errEl.textContent = "Aplicația nu e configurată încă."; return; }
   if (audio.paused) {
-    if (!audio.src) audio.src = CONFIG.STREAM_URL;
     audio.play().then(() => { btn.textContent = "❚❚ Pauză"; }).catch(() => {
       errEl.textContent = "Nu s-a putut porni streamul.";
     });
   } else {
     audio.pause();
-    audio.removeAttribute("src");
-    audio.load();
     btn.textContent = "▶ Play";
   }
 });
