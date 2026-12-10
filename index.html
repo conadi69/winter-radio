@@ -2,85 +2,24 @@
 <html lang="ro">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0b1f14">
-<link rel="manifest" href="manifest.json">
-<link rel="icon" href="icons/icon-192.png">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Winter Radio Con</title>
 <style>
-:root{--bg:#0b1f14;--ink:#fff6ea;--muted:#c9d9c4;--gold:#ffd166;--red:#d62828}
-*{box-sizing:border-box}
-html,body{height:100%;margin:0}
-body{background:radial-gradient(700px 500px at 90% -10%,rgba(214,40,40,.35),transparent 60%),var(--bg);color:var(--ink);font-family:Georgia,serif;display:flex;align-items:center;justify-content:center;padding:24px}
-.card{width:100%;max-width:420px;text-align:center}
-img{width:100%;border-radius:14px;margin-bottom:20px}
-h1{font-family:Arial,sans-serif;color:var(--gold);margin:0 0 6px;font-size:30px;text-shadow:0 3px 0 var(--red)}
-.now{color:var(--muted);min-height:3em;margin:12px 0 20px;font-size:17px}
-button{font:inherit;font-family:"Courier New",monospace;font-weight:700;font-size:18px;background:transparent;color:var(--ink);border:2px solid var(--red);padding:14px 28px;border-radius:6px;cursor:pointer;width:100%}
-button:active{background:var(--red)}
-.err{color:#ffb4a2;font-size:14px;margin-top:14px;min-height:1.2em}
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0b1f14;color:#fff6ea;font-family:Georgia,serif;padding:24px;text-align:center}
+.box{max-width:420px;width:100%}
+h1{font-family:Arial,sans-serif;color:#ffd166;font-size:32px;margin:0 0 10px;text-shadow:0 3px 0 #d62828}
+p{color:#c9d9c4;margin:0 0 28px}
+a.btn{display:block;font-family:"Courier New",monospace;font-weight:700;font-size:20px;color:#fff6ea;text-decoration:none;border:2px solid #d62828;border-radius:8px;padding:18px}
+a.btn:active{background:#d62828}
+small{display:block;margin-top:24px;color:#c9d9c4}
 </style>
 </head>
 <body>
-<main class="card">
-  <img src="icons/icon-512.png" alt="Winter Radio Con">
+<div class="box">
   <h1>WINTER RADIO CON</h1>
-  <p class="now" id="now">Apasă play ca să asculți.</p>
-  <button id="play" type="button">▶ Play</button>
-  <p class="err" id="err"></p>
-  <audio id="audio" controls preload="none" style="width:100%;margin-top:16px"></audio>
-  <p class="err"><a href="https://conerth-lenovo-yoga-3-pro-1370.tail9753a5.ts.net/listen/winter_radio_con/radio.mp3" target="_blank" rel="noopener" style="color:#ffd166">Dacă nu pornește, deschide streamul direct</a></p>
-</main>
-<script>
-// Setările aplicației. Lipește aici adresele tale https înainte de publicare.
-const CONFIG = {
-  STREAM_URL: "https://conerth-lenovo-yoga-3-pro-1370.tail9753a5.ts.net/listen/winter_radio_con/radio.mp3",
-  NOW_PLAYING_URL: "https://conerth-lenovo-yoga-3-pro-1370.tail9753a5.ts.net/api/nowplaying/winter_radio_con",
-  REFRESH_SECONDS: 15
-};
-
-const audio = document.getElementById("audio");
-const btn = document.getElementById("play");
-const nowEl = document.getElementById("now");
-const errEl = document.getElementById("err");
-
-function configured() {
-  return !CONFIG.STREAM_URL.startsWith("PASTE_") && !CONFIG.NOW_PLAYING_URL.startsWith("PASTE_");
-}
-
-if (configured()) audio.src = CONFIG.STREAM_URL;
-
-btn.addEventListener("click", () => {
-  errEl.textContent = "";
-  if (!configured()) { errEl.textContent = "Aplicația nu e configurată încă."; return; }
-  if (audio.paused) {
-    audio.play().then(() => { btn.textContent = "❚❚ Pauză"; }).catch(() => {
-      errEl.textContent = "Nu s-a putut porni streamul.";
-    });
-  } else {
-    audio.pause();
-    btn.textContent = "▶ Play";
-  }
-});
-
-async function refreshNowPlaying() {
-  if (!configured()) return;
-  try {
-    const r = await fetch(CONFIG.NOW_PLAYING_URL, { cache: "no-store" });
-    const data = await r.json();
-    const song = data.now_playing && data.now_playing.song;
-    if (song) {
-      nowEl.textContent = (song.artist ? song.artist + " — " : "") + (song.title || "");
-    }
-  } catch (e) { /* ignorăm, încercăm din nou */ }
-}
-
-refreshNowPlaying();
-setInterval(refreshNowPlaying, CONFIG.REFRESH_SECONDS * 1000);
-
-if ("serviceWorker" in navigator) {
-  navigator.serviceWorker.register("sw.js").catch(() => {});
-}
-</script>
+  <p>Colinde și muzică de iarnă · Adrian Conerth</p>
+  <a class="btn" href="https://conerth-lenovo-yoga-3-pro-1370.tail9753a5.ts.net/listen/winter_radio_con/radio.mp3">▶ ASCULTĂ RADIOUL</a>
+  <small>Radioul merge cât timp laptopul e pornit.</small>
+</div>
 </body>
 </html>
