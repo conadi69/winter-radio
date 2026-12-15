@@ -9,17 +9,102 @@ body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:c
 .box{max-width:420px;width:100%}
 h1{font-family:Arial,sans-serif;color:#ffd166;font-size:32px;margin:0 0 10px;text-shadow:0 3px 0 #d62828}
 p{color:#c9d9c4;margin:0 0 28px}
-a.btn{display:block;font-family:"Courier New",monospace;font-weight:700;font-size:20px;color:#fff6ea;text-decoration:none;border:2px solid #d62828;border-radius:8px;padding:18px}
-a.btn:active{background:#d62828}
+#nowPlaying{font-family:"Courier New",monospace;font-size:16px;color:#ffd166;margin:20px 0;min-height:24px;font-weight:700}
+#nowPlaying.hidden{display:none}
+.controls{display:flex;gap:10px;margin:20px 0;justify-content:center}
+button{font-family:"Courier New",monospace;font-weight:700;font-size:18px;color:#fff6ea;background:none;border:2px solid #d62828;border-radius:8px;padding:12px 20px;cursor:pointer;transition:all 0.3s}
+button:hover{background:#d62828;transform:scale(1.05)}
+button:active{background:#a01f20}
+button:disabled{opacity:0.5;cursor:not-allowed}
 small{display:block;margin-top:24px;color:#c9d9c4}
+audio{width:100%;margin:20px 0}
 </style>
 </head>
 <body>
 <div class="box">
   <h1>WINTER RADIO CON</h1>
   <p>Colinde și muzică de iarnă · Adrian Conerth</p>
-  <a class="btn" href="https://conerth-lenovo-yoga-3-pro-1370.tail9753a5.ts.net/listen/winter_radio_con/radio.mp3">▶ ASCULTĂ RADIOUL</a>
-  <small>Radioul merge cât timp laptopul e pornit.</small>
+
+  <audio id="player" crossorigin="anonymous"></audio>
+
+  <div class="controls">
+    <button id="playBtn">▶ PLAY</button>
+    <button id="stopBtn">⏹ STOP</button>
+  </div>
+
+  <div id="nowPlaying" class="hidden">🎵 <span id="songName">Se încarcă...</span></div>
 </div>
+
+<script>
+const player = document.getElementById('player');
+const playBtn = document.getElementById('playBtn');
+const stopBtn = document.getElementById('stopBtn');
+const nowPlaying = document.getElementById('nowPlaying');
+const songName = document.getElementById('songName');
+
+const radioURL = 'https://conerth-lenovo-yoga-3-pro-1370.tail9753a5.ts.net/listen/winter_radio_con/radio.mp3';
+
+player.src = radioURL;
+
+playBtn.addEventListener('click', () => {
+  player.play();
+  playBtn.disabled = true;
+  stopBtn.disabled = false;
+  nowPlaying.classList.remove('hidden');
+});
+
+stopBtn.addEventListener('click', () => {
+  player.pause();
+  playBtn.disabled = false;
+  stopBtn.disabled = true;
+  nowPlaying.classList.add('hidden');
+});
+
+// Citește metadatele ICY din stream
+function readICYMetadata() {
+  const xhr = new XMLHttpRequest();
+  xhr.open('GET', radioURL, true);
+  xhr.responseType = 'arraybuffer';
+  xhr.setRequestHeader('Icy-MetaData', '1');
+
+  let icyInterval = 0;
+  let metadataPosition = 0;
+
+  xhr.onprogress = function() {
+    const response = xhr.response;
+    if (!icyInterval) {
+      const headers = xhr.getAllResponseHeaders();
+      const icyMatch = headers.match(/icy-metaint:\s*(\d+)/i);
+      if (icyMatch) {
+        icyInterval = parseInt(icyMatch[1]);
+      }
+    }
+
+    if (icyInterval && response.byteLength > icyInterval) {
+      const bytes = new Uint8Array(response);
+      const metadataLength = bytes[icyInterval] * 16;
+
+      if (bytes.byteLength >= icyInterval + 1 + metadataLength) {
+        const metadata = bytes.slice(icyInterval + 1, icyInterval + 1 + metadataLength);
+        const text = new TextDecoder().decode(metadata);
+        const match = text.match(/StreamTitle='([^']*)'/);
+
+        if (match && match[1]) {
+          songName.textContent = match[1];
+        }
+      }
+    }
+  };
+
+  xhr.onerror = () => {
+    songName.textContent = 'Radioul Winter Con';
+  };
+
+  xhr.send();
+}
+
+stopBtn.disabled = true;
+readICYMetadata();
+</script>
 </body>
 </html>
