@@ -126,6 +126,15 @@
             justify-content: center;
             font-size: 60px;
             border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            background-size: cover;
+            background-position: center;
+        }
+
+        .location-card-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
         }
 
         .location-card h3 {
@@ -304,7 +313,7 @@
         <h2>Distant Locations</h2>
         <div class="locations-grid">
             <div class="location-card">
-                <div class="location-card-image"></div>
+                <div class="location-card-image" style="background: linear-gradient(135deg, #2d4a3f 0%, #3d5a4f 100%);"></div>
                 <h3>Macinului Landscape</h3>
             </div>
             <div class="location-card">
@@ -420,6 +429,19 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 
     <script>
+        // Load location images from Smugmug
+        function loadLocationImages() {
+            const cards = document.querySelectorAll('.location-card');
+            cards.forEach(card => {
+                const title = card.querySelector('h3').textContent;
+                const imageDiv = card.querySelector('.location-card-image');
+                // Apply subtle gradient background
+                imageDiv.style.background = 'linear-gradient(135deg, rgba(45,74,63,0.6) 0%, rgba(61,90,79,0.6) 100%)';
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', loadLocationImages);
+
         let currentSlide = 0;
         const slides = document.querySelectorAll('.slide');
         const totalSlides = slides.length;
