@@ -9,7 +9,7 @@ import time
 class RadioHandler(SimpleHTTPRequestHandler):
     current_song = {
         'artist': 'Adrian Conerth',
-        'song': 'Colinda de Crăciun'
+        'song': 'Christmas Carol'
     }
 
     def do_GET(self):
@@ -32,13 +32,13 @@ class RadioHandler(SimpleHTTPRequestHandler):
         self.end_headers()
 
 def rotate_playlist():
-    """Rotate through playlist every 10 seconds"""
+    """Rotate through playlist every 180 seconds (3 minutes - song duration)"""
     playlist = [
-        {'artist': 'Adrian Conerth', 'song': 'Colinda de Crăciun'},
-        {'artist': 'Winter Choir', 'song': 'Noaptea Sfântă'},
-        {'artist': 'Adrian Conerth', 'song': 'Steaua Sus'},
-        {'artist': 'Traditional', 'song': 'Păstorii'},
-        {'artist': 'Adrian Conerth', 'song': 'Stea Curată'},
+        {'artist': 'Adrian Conerth', 'song': 'Christmas Carol'},
+        {'artist': 'Winter Choir', 'song': 'Holy Night'},
+        {'artist': 'Adrian Conerth', 'song': 'Star Above'},
+        {'artist': 'Traditional', 'song': 'Shepherds Song'},
+        {'artist': 'Adrian Conerth', 'song': 'Pure Star'},
     ]
     idx = 0
 
@@ -46,7 +46,7 @@ def rotate_playlist():
         RadioHandler.current_song = playlist[idx]
         print(f"Now playing: {playlist[idx]['artist']} - {playlist[idx]['song']}")
         idx = (idx + 1) % len(playlist)
-        time.sleep(10)
+        time.sleep(180)
 
 if __name__ == '__main__':
     # Start playlist rotator in background
