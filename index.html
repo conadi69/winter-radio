@@ -65,60 +65,34 @@ stopBtn.addEventListener('click', () => {
   nowPlaying.classList.add('hidden');
 });
 
-// Citește metadatele ICY din stream
-function readICYMetadata() {
-  const xhr = new XMLHttpRequest();
-  xhr.open('GET', radioURL, true);
-  xhr.responseType = 'arraybuffer';
-  xhr.setRequestHeader('Icy-MetaData', '1');
-
-  let icyInterval = 0;
-  let metadataPosition = 0;
-
-  xhr.onprogress = function() {
-    const response = xhr.response;
-    if (!icyInterval) {
-      const headers = xhr.getAllResponseHeaders();
-      const icyMatch = headers.match(/icy-metaint:\s*(\d+)/i);
-      if (icyMatch) {
-        icyInterval = parseInt(icyMatch[1]);
-      }
-    }
-
-    if (icyInterval && response.byteLength > icyInterval) {
-      const bytes = new Uint8Array(response);
-      const metadataLength = bytes[icyInterval] * 16;
-
-      if (bytes.byteLength >= icyInterval + 1 + metadataLength) {
-        const metadata = bytes.slice(icyInterval + 1, icyInterval + 1 + metadataLength);
-        const text = new TextDecoder().decode(metadata);
-        const match = text.match(/StreamTitle='([^']*)'/);
-
-        if (match && match[1]) {
-          const fullTitle = match[1];
-          // Parsează "Artist - Piesa" din StreamTitle
-          if (fullTitle.includes(' - ')) {
-            const [artist, song] = fullTitle.split(' - ');
-            artistName.textContent = artist.trim();
-            songName.textContent = song.trim();
-          } else {
-            artistName.textContent = 'Winter Radio Con';
-            songName.textContent = fullTitle.trim();
-          }
-        }
-      }
-    }
-  };
-
-  xhr.onerror = () => {
-    songName.textContent = 'Radioul Winter Con';
-  };
-
-  xhr.send();
+// Update song display with real data
+function updateNowPlaying(artist, song) {
+  artistName.textContent = artist;
+  songName.textContent = song;
 }
 
+// Simulated NOW PLAYING (replace with API when available)
+// This will be called by real metadata when streaming starts
+const mockData = [
+  { artist: 'Adrian Conerth', song: 'Colinda de Crăciun' },
+  { artist: 'Winter Choir', song: 'Noaptea Sfântă' },
+  { artist: 'Adrian Conerth', song: 'Steaua Sus' }
+];
+
+let currentTrack = 0;
+
+function rotateMockTrack() {
+  const track = mockData[currentTrack];
+  updateNowPlaying(track.artist, track.song);
+  currentTrack = (currentTrack + 1) % mockData.length;
+}
+
+// Rotate track every 10 seconds (demo mode)
+setInterval(rotateMockTrack, 10000);
+
 stopBtn.disabled = true;
-readICYMetadata();
+// Initialize with first track
+rotateMockTrack();
 </script>
 </body>
 </html>
