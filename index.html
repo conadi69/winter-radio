@@ -32,7 +32,11 @@ audio{width:100%;margin:20px 0}
     <button id="stopBtn">⏹ STOP</button>
   </div>
 
-  <div id="nowPlaying" class="hidden">🎵 <span id="songName">Se încarcă...</span></div>
+  <div id="nowPlaying" class="hidden">
+    <div style="font-size:14px;color:#c9d9c4;margin-bottom:8px">ACUM CÂNTĂ:</div>
+    <div id="artistName" style="font-size:18px;color:#ffd166;font-weight:700;margin:8px 0">Artist</div>
+    <div id="songName" style="font-size:16px;color:#fff6ea;font-weight:700;margin:8px 0">Piesa</div>
+  </div>
 </div>
 
 <script>
@@ -41,6 +45,7 @@ const playBtn = document.getElementById('playBtn');
 const stopBtn = document.getElementById('stopBtn');
 const nowPlaying = document.getElementById('nowPlaying');
 const songName = document.getElementById('songName');
+const artistName = document.getElementById('artistName');
 
 const radioURL = 'https://conerth-lenovo-yoga-3-pro-1370.tail9753a5.ts.net/listen/winter_radio_con/radio.mp3';
 
@@ -90,7 +95,16 @@ function readICYMetadata() {
         const match = text.match(/StreamTitle='([^']*)'/);
 
         if (match && match[1]) {
-          songName.textContent = match[1];
+          const fullTitle = match[1];
+          // Parsează "Artist - Piesa" din StreamTitle
+          if (fullTitle.includes(' - ')) {
+            const [artist, song] = fullTitle.split(' - ');
+            artistName.textContent = artist.trim();
+            songName.textContent = song.trim();
+          } else {
+            artistName.textContent = 'Winter Radio Con';
+            songName.textContent = fullTitle.trim();
+          }
         }
       }
     }
