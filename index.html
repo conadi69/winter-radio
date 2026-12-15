@@ -65,30 +65,23 @@ stopBtn.addEventListener('click', () => {
   nowPlaying.classList.add('hidden');
 });
 
-// Update song display with real data
-function updateNowPlaying(artist, song) {
-  artistName.textContent = artist;
-  songName.textContent = song;
+// Fetch current song from API
+async function fetchCurrentSong() {
+  try {
+    const response = await fetch('/api/current-song');
+    if (response.ok) {
+      const data = await response.json();
+      artistName.textContent = data.artist || 'Winter Radio Con';
+      songName.textContent = data.song || 'Live Stream';
+    }
+  } catch (err) {
+    console.log('Loading current song...');
+  }
 }
 
-// Simulated NOW PLAYING (replace with API when available)
-// This will be called by real metadata when streaming starts
-const mockData = [
-  { artist: 'Adrian Conerth', song: 'Colinda de Crăciun' },
-  { artist: 'Winter Choir', song: 'Noaptea Sfântă' },
-  { artist: 'Adrian Conerth', song: 'Steaua Sus' }
-];
-
-let currentTrack = 0;
-
-function rotateMockTrack() {
-  const track = mockData[currentTrack];
-  updateNowPlaying(track.artist, track.song);
-  currentTrack = (currentTrack + 1) % mockData.length;
-}
-
-// Rotate track every 10 seconds (demo mode)
-setInterval(rotateMockTrack, 10000);
+// Load song on startup and refresh every 2 seconds
+fetchCurrentSong();
+setInterval(fetchCurrentSong, 2000);
 
 stopBtn.disabled = true;
 // Initialize with first track
