@@ -61,26 +61,31 @@ stopBtn.addEventListener('click', () => {
   nowPlaying.classList.add('hidden');
 });
 
-// Fetch and display current song
+// Show which playlist the station is playing from (e.g. "ROCK MUSIC"),
+// read from the AzuraCast station itself
+const nowPlayingURL = 'https://conerth-lenovo-yoga-3-pro-1370.tail9753a5.ts.net/api/nowplaying/winter_radio_con';
+
 async function fetchCurrentSong() {
   try {
-    const response = await fetch('/api/current-song');
+    const response = await fetch(nowPlayingURL, { cache: 'no-store' });
     if (response.ok) {
       const data = await response.json();
-      trackInfo.textContent = `${data.artist} - ${data.song}`;
+      if (data.live && data.live.is_live) {
+        trackInfo.textContent = 'LIVE' + (data.live.streamer_name ? ` - ${data.live.streamer_name}` : '');
+      } else {
+        trackInfo.textContent = (data.now_playing.playlist || '').trim() || '-';
+      }
     }
   } catch (err) {
-    trackInfo.textContent = 'Loading...';
+    trackInfo.textContent = '-';
   }
 }
 
-// Load song on startup and refresh every 180 seconds (song duration)
+// Load on startup and check again every 15 seconds
 fetchCurrentSong();
-setInterval(fetchCurrentSong, 180000);
+setInterval(fetchCurrentSong, 15000);
 
 stopBtn.disabled = true;
-// Initialize with first track
-rotateMockTrack();
 </script>
 </body>
 </html>
